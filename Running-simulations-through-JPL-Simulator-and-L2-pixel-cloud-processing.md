@@ -1,4 +1,4 @@
-## JPL Simulator
+## JPL Simulator (available to Science Team members upon request)
 
 If you need more realistics and complex simulations (true heights, layover, etc...) we can produce Pixel cloud by using SLC simulator and L2 processor. 
 We need as input a Gdem DEM with elevation and landtype. It is a netcdf file, an exemple is here : 
