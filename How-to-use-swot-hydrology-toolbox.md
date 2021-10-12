@@ -73,7 +73,7 @@ usage : python $SWOT_HYDROLOGY_TOOLBOX/sisimp/proc_sisimp.py parameter_sisimp.rd
 ```
 This step produces pixel cloud product using a direct simulation. Product format is respected, some of fields can be empty.
 This step uses as input a shapefile representing the different water bodies. For each orbit number selected, a pixel cloud representing the different water bodies are created, respecting the SWOT geometry and noise error. 
-Different options are usable to handle the height level of water bodies (constant height, 2D model, heights from an external file, etc.
+Different options are usable to handle the height level of water bodies (constant height, 2D model, heights from an external file, etc.)
 
 The different assumption and approximations are : 
 - geometric distorsions (as layover) are not simulated.
@@ -81,6 +81,7 @@ The different assumption and approximations are :
 - processing error from pixel cloud processor are not introduced (unwrapping errors, detection errors, etc.)
 
 **RDF template :**
+
 ```
 Run directory for orbits = $SWOT_HYDROLOGY_TOOLBOX/test/river_and_lake/output/orbit
 Shapefile path = $SWOT_HYDROLOGY_TOOLBOX/test/river_and_lake/data/river_and_lake
@@ -88,44 +89,58 @@ Output directory = $SWOT_HYDROLOGY_TOOLBOX/test/river_and_lake/output/simu
 
 !### Noise and error files 
 Noise file path = $SWOT_HYDROLOGY_TOOLBOX/sisimp/data/height_noise_presum2.txt
-roll_file_name = /work/ALT/swot/swotpub/SWOT_Simulator_data/input_data/large_scale_sim_scene/data_sim_roll_v1.nc
+roll_repository_name = /work/ALT/swot/swotpub/cross_over_residual_errors
+
+Tile database path = $SWOT_HYDROLOGY_TOOLBOX/sisimp/data/tiles_full.txt.zip
 
 !### Orbit parameters
 !3 options =
 !Multiple orbit = yes (default) => all orbit files in Orbit directory will be processed
 !Multiple orbit = no => set the Orbit to a correct number found in the Orbit directory; only this orbit file will be processed
 !Multiple orbit = passplan => orbit files will be processed according to passplan.txt file (generated if passplan = yes in select_orbit.rdf)
-Multiple orbit = passplan !=no/yes/passplan
-Orbit = 267
+Multiple orbit = yes
+Orbit = 14
+Cycle number = 1
 
 !### Simulation parameters
 Swath width = 120000.
-NR cross track = 10000.
+NR cross track = 5000.
 Sensor wavelength = 0.0084
 Range sampling = 0.75 !by default
-Number of pixels in range = 3117 !3117 (10-60km) or 3500 (extended swath 5-65km)
-Orbit jitter = 1000
+Number of pixels in range = 4575 !3117 (10-60km) or 3500 (extended swath 5-65km)
+Orbit jitter = 0
 Water flag = 4
 
 !### Dark water
 Dark water = yes
-Scale factor dw = 0.1
-Dark water percentage = 5
 Dark water flag = 24
-!Dark water seed = 12345678
-Scale factor non detected dw = 2
-Dark water detected percentage = 90
+Dark water percentage = 5
+Dark water detected percentage = 100
 Dark water detected noise factor = 4
+Scale factor non detected dw = 0.5
+Dark water correlation length = 50
 
+Land water flag = 2
+Land flag = 1
+Land noise factor = 10.
+
+!Dark water seed = 12345678
 
 !### Error parameters
-Height bias std = 0.1
+Height bias std = 0.
 Noise multiplier factor = 0.5 !1/sqrt(Nl) where Nl is 4
-Geolocalisation improvement = no !yes (no cross-track noise applied) or no
+
+!### Tropo model
+Tropo model  = None
+Tropo error stdv = 0.03
+Tropo error mean = 0.01
+Tropo error correlation = 5000
+Tropo error map file = $SWOT_HYDROLOGY_TOOLBOX/sisimp/data/tropo_map/zonal_delta_wtc_J2.nc
 
 !### Files in output
 Create shapefile = yes !Produce output files also as shapefiles
 Create dummy pixc vec river file = yes !Produce L2_HR_PIXCVecRiver product associated to PixC files
+
 
 !== Height ==
 
@@ -136,17 +151,17 @@ Constant height model A = 0.  !=0 to disable
 Constant height model t0 = 47076
 Constant height model period (days) = 365.25
 !### Complex 2D height model parameters (2D variations added for lakes > [Height model min area]) 
-!Height model = gaussian    !=polynomial or gaussian; if disabled, only constant height model
+!Height model = polynomial    !=polynomial or gaussian; if disabled, only constant height model
 !Height 2d model min area = 100.     !(ha) min area of water bodies on which to add complex 2D height model (default=100.)
-!Height 2d model stdv = 0.2        !stdv for gaussian model (ie Height model = gaussian)
+!Height 2d model stdv = 1.        !stdv for gaussian model (ie Height model = gaussian)
 
 !### Option 2 - Height is given from a specific attribute in the shapefile of water bodies
-!Height model = reference_height
-!Height shp attribute name = ref_height     !Name of the attribute (default=HEIGHT)
+Height model = reference_height
+Height shp attribute name = ref_height     !Name of the attribute (default=HEIGHT)
 
 !### Option 3 - Height is given in a NetCDF file
 !Height model = reference_file
-!True height file = $SWOT_HYDROLOGY_TOOLBOX/test/river_and_lake/data/true_height_model_river_and_lake.nc
+!True height file = $SWOT_HYDROLOGY_TOOLBOX/test/river_and_lake/data/river_and_lake_reference_file.nc
 
 ```
 
@@ -164,30 +179,15 @@ Be careful here. The only change which needs to be done is shape_file_root. The 
 
 ```
 width_db_file             (-) = None
-shape_file_root           (-) = TO_BE_CHANGED_BY_USER (on cluster, here : /work/ALT/swot/swotpub/BD/BD_rivers/prior_db_reaches/ADT_priordatabase_reaches_polylines_v2/EU_reaches_data_discharge_depth_chn_grdc_below60N_revised_v2_GCS)
-l2_file                   (-) = 'REPLACE_ME'
-fout_reach                (-) = 'REPLACE_ME'
-fout_node                 (-) = 'REPLACE_ME'
-fout_index                (-) = 'REPLACE_ME'
-lonmin                    (-) = 'REPLACE_ME'
-lonmax                    (-) = 'REPLACE_ME'
-latmin                    (-) = 'REPLACE_ME'
-latmax                    (-) = 'REPLACE_ME'
-bounding_box              (-) = 'lonmin, latmin, lonmax, latmax'
-lat_kwd                   (-) = 'latitude'
-lon_kwd                   (-) = 'longitude'
-class_kwd                 (-) = 'classification'
-height_kwd                (-) = 'height'
-xtrack_kwd                (-) = 'cross_track'
-class_list                (-) = [2, 3, 4, 22, 23, 24]
-fractional_inundation_kwd (-) = 'continuous_classification'
-use_fractional_inundation (-) = [True, True, False, False, False, False]
-use_segmentation          (-) = [False, True, True, False, True, True]
-use_heights               (-) = [False, False, True, False, False, False]
+reach_db_path             (-) = /work/ALT/swot/swotpub/BD/BD_rivers/SWORD_v08/Reaches_Nodes/netcdf (To be changed by user, not included in SHT repository)
+class_list                (-) = [2, 3, 4, 5, 22, 23, 24]
+use_fractional_inundation (-) = [True, True, False, False, False, False, False]
+use_segmentation          (-) = [False, True, True, True, False, True, True]
+use_heights               (-) = [False, False, True, False, False, False, False]
 min_points                (-) = 100
 clip_buffer               (-) = 20.0
 use_width_db              (-) = False
-ds                        (-) = 300.0
+ds                        (-) = None
 refine_centerline         (-) = False
 smooth                    (-) = 0.01
 alpha                     (-) = 1
@@ -195,10 +195,13 @@ max_iter                  (-) = 1
 scalar_max_width          (-) = 600.0
 minobs                    (-) = 10
 trim_ends                 (-) = False
-fit_types                 (-) = ['OLS', 'WLS', 'RLM']
 min_fit_points            (-) = 3
 do_improved_geolocation   (-) = True
 geolocation_method        (-) = taylor
+height_agg_method         (-) = weight
+area_agg_method           (-) = composite
+slope_method              (-) = weighted
+
 ```
 
 ## Lake Processing
@@ -220,48 +223,50 @@ Be careful here. You don't need to replace the REPLACE_ME, it is automaticly don
 
 ```
 [PATHS]
+# param_file is optionnal, if not set, default parameter file will be used
+param_file = $SWOT_HYDROLOGY_TOOLBOX/processing/PGE/lake_tile/lake_tile_param.cfg
 PIXC file = REPLACE_ME
 PIXCVecRiver file = REPLACE_ME
 Output directory = REPLACE_ME
 
+[DATABASES]
+# OPTION 1 : SQLITE lake database containing  : lake_table, lake_influence_table, basin_table
+LAKE_DB = /work/ALT/swot/swotpub/BD/BD_lakes/PLD
+
+# OPTION 2 : SHP lake database
+# Prior lake database
+# LAKE_DB = /work/ALT/swot/swotpub/BD/BD_lakes/20200702_PLD/PLD_EU.shp
+# Lake identifier attribute name in the prior lake database and influence_lake_db
+# LAKE_DB_ID = lake_id
+
 [OPTIONS]
 # To also produce LakeTile_edge and LakeTile_pixcvec as shapefiles (=True); else=False (default)
 Produce shp = True
-# Verbose level; =DEBUG or =INFO
-Verbose level = DEBUG
-# Generate log file in the output directory (=True) or print on screen (=False; default)
-Log file = False
+# To increment the file counter in the output filenames (=True, default); else=False
+Increment file counter = False
 
-[CONFIG_OVERWRITE]
+[LOGGING]
+# Error file full path
+errorFile = REPLACE_ME/ErrorFile.log
+# Log file full path
+logFile = REPLACE_ME/LogFile.log
+# Log level put inside the file
+logfilelevel = DEBUG
+# Is log console output ?
+logConsole = True
+# Log level print in console
+logconsolelevel = DEBUG
 
-# Lake a priori database
-LAKE_DB = TO_BE_CHANGED_BY_USER (on cluster, here: /work/ALT/swot/swotpub/BD/BD_lakes/20170905_Franc/priordb_lakes_france.shp)
-# Lake identifier attribute name in the database
-LAKE_DB_ID = lake_id
-# Shapefile with polygons of continents
-CONTINENT_FILE = TO_BE_CHANGED_BY_USER (on cluster, here: /work/ALT/swot/swotpub/BD/major_basins/FAO/major_hydrobasins.shp)
-# List of classification flags to keep for processing (ex: 3;4)
-CLASSIF_FLAGS = 3;4
+[FILE_INFORMATION]
+# Composite Release IDentifier for LakeTile processing
+CRID = Dx0000
+# Producer
+PRODUCER = CNES
+# Method of production of the original data
+SOURCE = Simulation
+# Software version
+SOFTWARE_VERSION = 0.2
+# Contact
+CONTACT = test@cnes.fr
 
-# Min size for a lake to generate a lake product (=polygone + attributes) for it
-MIN_SIZE = 1.0  # In ha
-
-# To improve PixC golocation (=True) or not (=False)
-IMP_GEOLOC = True
-
-# Method to compute lake boundary or polygon hull
-# 0=convex hull 1=concav hull 2=concav hull radar vectorisation
-HULL_METHOD = 2
-
-# Maximal standard deviation of height inside a lake
-STD_HEIGHT_MAX = 10
-
-# Big lakes parameters for improved geoloc; used only if imp geoloc=1
-BIGLAKE_MODEL = polynomial
-BIGLAKE_MIN_SIZE = 5000
-BIGLAKE_GRID_SPACING = 4000
-BIGLAKE_GRID_RES = 8000
-
-# Nb digits for lake counter
-NB_DIGITS = 4
 ```
