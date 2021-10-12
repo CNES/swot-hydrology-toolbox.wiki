@@ -2,33 +2,69 @@
 ```
 usage : python $SWOT_HYDROLOGY_TOOLBOX/select_orbit_cnes/select_orbit_cnes.py rdf/parameter_orbit.rdf output_directory
 ```
-This step generates the different orbits passes which see a given area determined by lat,lon corrdinates for each corner. This step is the longuest part of the code, so it needs to be run only one time for each scene.
+This step generates the different orbits passes which see a given area determined by lat,lon coordinates for each corner. This step only needs to be run only one time for each scene.
 
-*Future option TBD : Be able to read a passplan to generate different cycles*
+* Mission name and Mission start time doesn't need to be changed by the user
+* Orbit repository is the repository where the science orbit is stored. If you changed it, you have to be sure that your orbit files are the the correct format.
+* The studied area bounding box is used to defined the corner of the scene. You have to be sure that your input shapefile used in the next step of the simulation is inclued inside this bounding box.
+* Azimuth spacing, Swath width, NR cross track  are specific to the SWOT mission. Be aware that if you change them, you can change the working point of the mission.
+* passplan option is used to produce a txt file which can be used by the simulation to produce multitemporal simulation. It will generate a file with the difference dates/passes that observe a scene during the selected time, between simulation_start_time  and simulation_stop_time. 
+
+A passplan output file is described below:
+
+run         cycle orbit MissionTime year DayOfYear       date     time
+
+c007_t320      7  320    11801616   2022 227.59278 2022-08-15 14:13:36
+
+c007_t014      7   14    10857047   2022 216.66027 2022-08-04 15:50:47
+
+c007_t085      7   85    11077808   2022 219.21537 2022-08-07 05:10:08
+
+c007_t292      7  292    11715175   2022 226.59230 2022-08-14 14:12:55
+
+c007_t391      7  391    12022377   2022 230.14788 2022-08-18 03:32:57
+
+c007_t363      7  363    11935936   2022 229.14741 2022-08-17 03:32:16
+
+c008_t014      8   14    12659744   2022 237.52481 2022-08-25 12:35:44
+
+c008_t085      8   85    12880505   2022 240.07992 2022-08-28 01:55:05
+
+
+
 
 **RDF template :**
 ```
-! GDEMOrbit Parameter File 
-                                                                                
-!Mission specific parameters                                                    
-Mission start time = 2014-01-01                                                 
-Cycle duration (sec) = 1802645.8059698 
+!== Mission specific parameters ==
+Mission name = SWOT
+Mission start time = 2022-04-01                                                  
 
-! input parameters 
 
+!== Orbit parameters ==
+
+!Directory of theoretical orbit files
 Orbit repository = $SWOT_HYDROLOGY_TOOLBOX/select_orbit_cnes/swot_science_orbit_june_2015
+
+!Studied area bounding box
 DEM south latitude (deg) = 45.1
 DEM north latitude (deg) = 45.4
 DEM west longitude (deg) = 1.9
 DEM east longitude (deg) = 2.1
+
+!PixC mapping parameters
 Azimuth spacing (m) = 21.875000 
 Swath width (m) = 120000.000000
 NR cross track (m) = 10000.000
 
-Orbit index buffer = 2 
 
-! output parameters
-GDEM Orbit prefix = test.gdem_orbit
+!== Pass plan parameters ==
+passplan = yes
+simulation_start_time = 2022-08-01
+simulation_stop_time = 2022-09-01
+
+
+!== Output parameters ==
+GDEM Orbit prefix = test.gdem_orbit 
 ```
 
 ## Large Scale Simulator (sisimp)
